@@ -101,7 +101,7 @@ Analytics are off. To turn them on for your copy, add an ID in `src/js/config.js
 | `src/js/pdf-ui.js` | PDF tool screens, page picker, editor, workflows |
 | `src/js/i18n.js` | Hindi |
 | `src/enc/worker.js` | Runs libwebp and libavif (WebAssembly) off the main thread |
-| `build.py`, `pages_pdf.py` | Create the site and one page per tool |
+| `build.py`, `pages_pdf.py`, `seo.py` | Create the site and one page per tool, with its title, description and links |
 | `vendor.py` | Downloads and verifies the libraries |
 
 There is no framework and no bundler. Lossless pixels are read through WebGL, because a 2D canvas rounds semi-transparent colours.
