@@ -147,4 +147,8 @@ if a.site:
     n=head(src,'Page not found | Convertly','This page does not exist. Find 50 PDF tools and free image tools on Convertly.','').replace('index,follow,max-image-preview:large,max-snippet:-1','noindex').replace('<link rel="canonical" href="'+s+'/">','')
     (out/'404.html').write_text(re.sub(r'<head>',f'<head><base href="{s}/">',n,count=1) if '<head>' in n else n,encoding='utf-8')
     (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {s}/sitemap.xml\n',encoding='utf-8')
+# A version on each script address: a page and its scripts always come from the same build
+import hashlib
+ver=lambda m: f'src="{m[1]}?v={hashlib.sha256((out/m[1]).read_bytes()).hexdigest()[:10]}"'
+for f in out.glob('*.html'): f.write_text(re.sub(r'src="(js/[\w-]+\.js)"',ver,f.read_text(encoding='utf-8')),encoding='utf-8')
 print(len(P),'pages')
