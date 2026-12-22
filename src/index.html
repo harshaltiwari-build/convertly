@@ -369,6 +369,7 @@ pre.code{font:12.5px/1.5 var(--mono);background:var(--bg);border-radius:12px;pad
       <div class="field"><label for="satur">Saturation <output id="saturV">0</output></label><input id="satur" type="range" min="-100" max="100" value="0"></div>
       <div class="field"><label for="sharp">Sharpen <output id="sharpV">0</output></label><input id="sharp" type="range" min="0" max="100" value="0"></div>
 
+      <div id="bgSec" hidden>
       <h3>Background</h3>
       <div class="field">
         <div class="seg" role="radiogroup" aria-label="Background">
@@ -380,6 +381,7 @@ pre.code{font:12.5px/1.5 var(--mono);background:var(--bg);border-radius:12px;pad
       </div>
       <div class="field" id="bgColorBox" hidden><div class="inline"><input type="color" id="bgFill" value="#e8e3ff"><span class="hint">New background colour</span></div></div>
       <p class="hint" id="bgHint">AI cut-out of the main subject, on your device. The first use downloads a 47&nbsp;MB model once. Works best on products and people.</p>
+      </div>
 
       <h3>Watermark</h3>
       <div class="field">

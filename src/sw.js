@@ -1,5 +1,5 @@
 // Offline support for your own website. Bump VERSION when you upload changes.
-const VERSION = 'convertly-3';
+const VERSION = 'convertly-4';
 const CORE = ['./', 'index.html', 'js/config.js', 'js/app.js', 'js/extras.js', 'js/i18n.js', 'js/pdf-core.js', 'js/pdf-ui.js', 'enc/worker.js', 'enc/webp_enc_simd.js', 'enc/wasm_simd.js',
   'lib/pako.min.js', 'lib/UPNG.js', 'lib/jszip.min.js', 'img/logo.png', 'img/logo-dark.png', 'img/mark-64.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
