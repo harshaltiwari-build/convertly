@@ -65,7 +65,7 @@ const STORE = 'convertly:v1';
 function saveSettings() {
   const o = {};
   document.querySelectorAll('.set input, .set select, .set textarea').forEach(el => {
-    if (!el.id || el.type === 'file') return;
+    if (!el.id || el.type === 'file' || el.name === 'bgr') return; // background removal is never remembered
     o[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value;
   });
   try { localStorage.setItem(STORE, JSON.stringify(o)); } catch {}
@@ -75,7 +75,7 @@ function loadSettings() {
   try { o = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch {}
   if (!o) return;
   for (const [id, v] of Object.entries(o)) {
-    const el = $(id); if (!el || el.type === 'file') continue;
+    const el = $(id); if (!el || el.type === 'file' || el.name === 'bgr') continue;
     if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v; else el.value = v;
   }
 }
@@ -1204,6 +1204,8 @@ window.CV = { $, items, save, toast, status, fmt, esc, base, loadScript, startWo
 
 // ---------- start ----------
 loadSettings();
+// Background removal lives only on its own page, so a normal conversion can never change the background.
+$('bgSec').hidden = !(document.body.dataset.preset || '').includes('bgClear');
 applyTheme();
 setTab(location.hash.slice(1));
 startWorker();
