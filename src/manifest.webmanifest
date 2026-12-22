@@ -1,0 +1,1 @@
+{"name":"Convertly","short_name":"Convertly","description":"Convert, resize and edit images on your device.","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#131316","theme_color":"#131316","icons":[{"src":"img/mark-180.png","sizes":"180x180","type":"image/png"},{"src":"img/mark-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
