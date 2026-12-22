@@ -13,6 +13,12 @@ Convertly's own code is under the MIT License. `vendor.py` downloads the project
 | `dist/lib/UPNG.js` | [UPNG.js](https://github.com/photopea/UPNG.js) | MIT |
 | `dist/lib/pako.min.js` | [pako](https://github.com/nodeca/pako) | MIT and Zlib |
 | `dist/lib/jszip.min.js` | [JSZip](https://github.com/Stuk/jszip) | MIT (dual-licensed MIT / GPL-3.0) |
+| `dist/lib/pdf-lib.min.js` | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |
+| `dist/lib/qpdf.js`, `dist/lib/qpdf-wasm.js` | [qpdf-wasm](https://www.npmjs.com/package/@neslinesli93/qpdf-wasm), containing [qpdf](https://github.com/qpdf/qpdf) | ISC; qpdf is Apache-2.0 |
+| `dist/lib/ocr/` | [Tesseract.js](https://github.com/naptha/tesseract.js), containing [Tesseract](https://github.com/tesseract-ocr/tesseract) and its English and Hindi data | Apache-2.0 |
+| `dist/lib/html2canvas.min.js` | [html2canvas](https://github.com/niklasvh/html2canvas) | MIT |
+| `dist/lib/mammoth.min.js` | [Mammoth](https://github.com/mwilliamson/mammoth.js) | BSD-2-Clause |
+| `dist/lib/pptxgen.min.js` | [PptxGenJS](https://github.com/gitbrend/PptxGenJS) | MIT |
 | `dist/lib/gifenc.esm.js` | [gifenc](https://github.com/mattdesl/gifenc) | MIT |
 
 Licence texts are in [`licenses/`](licenses).

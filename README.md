@@ -4,7 +4,7 @@
 
 # Your images never needed to be uploaded.
 
-**Convertly converts, shrinks and edits images, PDFs and GIFs inside your browser.**<br>
+**50 PDF tools, plus everything for images and GIFs, inside your browser.**<br>
 No upload. No sign-up. No watermark. No daily limit.
 
 ### [Try it now →](https://harshaltiwari-build.github.io/convertly/)
@@ -44,11 +44,24 @@ You don't have to take the label's word for it. After a lossless conversion, Con
 | ✂️ **Remove backgrounds** | An AI model that runs on your device |
 | 📐 **Resize** | One-tap sizes for Instagram, YouTube, WhatsApp, Amazon and link previews |
 | 🎨 **Edit** | Crop, rotate, adjust, sharpen, add a watermark |
-| 📄 **PDF** | Images to PDF, PDF to images, compress scans |
+| 📄 **PDF** | 50 tools, listed below |
 | 🎬 **Video** | Clip to GIF or animated WebP, GIF to MP4 |
 | ⭐ **Favicons** | Every size your site needs, plus the code |
 | 📍 **Strip metadata** | See the GPS location hidden in a photo. It is gone from every file you make |
 | 🌏 **English and हिन्दी** | Light and dark, phone and desktop |
+
+### The PDF tools
+
+| | |
+|---|---|
+| **Merge and split** | Merge, alternate & mix, rearrange, split by page, bookmark, text or size, split in half, extract pages |
+| **Edit and sign** | Edit, change text, fill & sign, create forms, redact, watermark, page numbers, header & footer, Bates numbers, bookmarks, metadata |
+| **Change pages** | Remove, rotate, crop, resize, flip, pages per sheet, overlay |
+| **Convert** | PDF to Word, Excel, PowerPoint, text and images; images, Word and HTML to PDF; create from scratch; extract images |
+| **Protect** | AES-256 password, unlock with your password, flatten |
+| **Improve and check** | Compress, OCR in English and Hindi, compare, deskew, grayscale, repair, web optimize, remove annotations, rename, workflows |
+
+Redaction really removes the text: marked pages are rebuilt as pictures, so there is nothing left under the black box to copy.
 
 ## Run your own copy
 
@@ -61,7 +74,7 @@ python3 build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-The first build downloads about 100 MB of open-source encoders and models, and checks each one against a fixed checksum. After that, `dist/` is a plain static site you can host anywhere.
+The first build downloads about 150 MB of open-source encoders and models, and checks each one against a fixed checksum. After that, `dist/` is a plain static site you can host anywhere.
 
 <details>
 <summary><b>Host it on your own domain</b></summary>
@@ -82,11 +95,13 @@ Analytics are off. To turn them on for your copy, add an ID in `src/js/config.js
 
 | Path | What it does |
 |---|---|
-| `src/js/app.js` | Converting, resizing, editing, PDF, favicons |
-| `src/js/extras.js` | Video, PDF compression, per-file format, install |
+| `src/js/app.js` | Converting, resizing, editing, images to PDF, favicons |
+| `src/js/extras.js` | Video, per-file format, install |
+| `src/js/pdf-core.js` | The PDF engine: one function per tool |
+| `src/js/pdf-ui.js` | PDF tool screens, page picker, editor, workflows |
 | `src/js/i18n.js` | Hindi |
 | `src/enc/worker.js` | Runs libwebp and libavif (WebAssembly) off the main thread |
-| `build.py` | Creates the site and one page per tool |
+| `build.py`, `pages_pdf.py` | Create the site and one page per tool |
 | `vendor.py` | Downloads and verifies the libraries |
 
 There is no framework and no bundler. Lossless pixels are read through WebGL, because a 2D canvas rounds semi-transparent colours.
@@ -95,7 +110,10 @@ There is no framework and no bundler. Lossless pixels are read through WebGL, be
 ## Honest limits
 
 - Background removal downloads about 47 MB the first time you use it. It can struggle with logos and busy scenes, and warns you when a cut-out looks doubtful.
-- Compressing a PDF turns its pages into pictures, so the text can no longer be selected.
+- PDF to Word keeps text and headings, not the exact layout. Word to PDF is for simple documents.
+- A website cannot open another website for you, so “Webpage to PDF” takes an HTML file or pasted code, not a link.
+- Signatures are pictures of your signature, not certificate-based digital signatures.
+- OCR makes mistakes on faint or handwritten pages.
 - Reading animated GIFs needs Chrome, Edge or a recent Firefox.
 - The page loads its fonts from Google Fonts. Your files stay on your device.
 

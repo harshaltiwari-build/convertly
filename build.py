@@ -55,7 +55,7 @@ P=[
  'Drop in a PDF and each page appears as its own picture, ready for WhatsApp, a slide or a website. Contracts and other private documents are read on your own device.',
  ['Drop in your PDF.','Wait until every page appears in the list.','Download the pages as JPG files in a ZIP.'],
  [('How many pages can I convert?','Up to 100 pages of each PDF.'),('Can I get PNG or WebP instead?','Yes. Choose another format above. PNG keeps small text sharpest.')]),
-('jpg-to-pdf','JPG to PDF converter','Combine JPG, PNG and iPhone photos into one PDF free. Set the order, page size and margins.',{'tab':'pdf','check':['pmMake'],'from':'JPG'},
+('jpg-to-pdf','JPG to PDF converter','Combine JPG, PNG and iPhone photos into one PDF free. Set the order, page size and margins.',{'tab':'pdf','pdf':'images','from':'JPG'},
  'Put photos of documents, receipts or homework into a single PDF that is easy to send. Each picture gets its own page.',
  ['Add your pictures.','Put them in order with the arrows, and choose A4, US Letter or the size of the image.','Press “Create PDF”.'],
  [('Can I mix JPG, PNG and HEIC?','Yes. Any image Convertly can open can go into the same PDF.'),('Can I crop or rotate a page first?','Yes. Use the crop button beside a page, or the Edit tab for all of them.')]),
@@ -79,11 +79,13 @@ P=[
  'Cut a short moment out of a video and share it as a GIF. The video is read on your own device, so there is no upload to wait for.',
  ['Choose a video your browser can play, such as MP4.','Set the start and end, up to 30 seconds.','Press “Create”, then download.'],
  [('Why is my GIF so large?','GIF is an old format that compresses video poorly. Use a shorter clip, a smaller width or 5 to 10 frames per second, or choose animated WebP.'),('Does the GIF have sound?','No. Neither GIF nor animated WebP can hold sound.')]),
-('compress-pdf','Compress PDF','Make a scanned PDF smaller free, without uploading it. Three quality levels.',{'tab':'pdf','check':['pmComp'],'from':'PDF'},
- 'Scanned documents and PDFs full of photos can often be made much smaller for email. Your document stays on your device the whole time.',
- ['Choose the PDF.','Pick Smallest, Balanced or Sharper.','Compare the sizes and download.'],
- [('Can I still select the text afterwards?','No. Every page becomes a picture, so text cannot be selected or searched and links stop working. Keep the original for that.'),('Why did my PDF not get smaller?','PDFs that are mostly text are already compact. Convertly tells you when compressing would make the file larger.')]),
+('compress-pdf','Compress PDF','Make a PDF smaller free, without uploading it. Keeps the text selectable.',{'tab':'pdf','pdf':'compress','from':'PDF'},
+ 'Scanned documents and PDFs full of photos can often be made much smaller for email. The pictures inside are shrunk and the words stay selectable, all on your own device.',
+ ['Choose the PDF.','Pick Smallest, Balanced, Sharper or No quality loss.','Compare the sizes and download.'],
+ [('Can I still select the text afterwards?','Yes, with “Keep text”. The other method turns every page into a picture, which suits heavy scans, but then text can no longer be selected.'),('Why did my PDF not get smaller?','PDFs that are mostly text are already compact. Convertly tells you when there is nothing to gain.')]),
 ]
+from pages_pdf import PDF_PAGES
+P+=PDF_PAGES
 AI_NOTE='' if a.site else ' The only exception is the optional AI naming tool, which sends a small copy of each image to Claude when you press its button.'
 COMMON=[('Are my files uploaded?','No. The work happens in your browser on your own device.'+AI_NOTE),('Is it free?','Yes. There is no sign-up, no watermark and no daily limit.')]
 CSS='''<style>
@@ -95,7 +97,10 @@ CSS='''<style>
 </style>
 '''
 short=lambda h:h.replace(' converter','').replace(' online','').replace(' to a target size','')
-def more(cur): return '<h2>More free tools</h2>\n<nav class="more" aria-label="More free tools">'+('<a href="index.html">All tools</a>' if cur else '')+''.join(f'<a href="{p[0]}.html">{E(short(p[1]))}</a>' for p in P if p[0]!=cur)+'</nav>'
+def more(cur):
+    group=lambda t,ps: f'<h2>{t}</h2>\n<nav class="more" aria-label="{t}">'+''.join(f'<a href="{p[0]}.html">{E(short(p[1]))}</a>' for p in ps if p[0]!=cur)+'</nav>'
+    img=[p for p in P if p[3]['tab']!='pdf']; pdf=[p for p in P if p[3]['tab']=='pdf']; a,b=('PDF tools',pdf),('Image and video tools',img)
+    first=cur and any(p[0]==cur for p in pdf); return ('<p><a href="index.html">All tools</a></p>' if cur else '')+''.join(group(*x) for x in ((a,b) if first else (b,a)))
 def head(t,title,desc,slug):
     url=a.site.rstrip('/')+'/'+(slug+'.html' if slug else '')
     t=re.sub(r'<title>.*?</title>',f'<title>{E(title)}</title>\n<meta name="description" content="{E(desc)}">\n<meta property="og:title" content="{E(title)}">\n<meta property="og:description" content="{E(desc)}">\n<meta property="og:type" content="website">'+(f'\n<link rel="canonical" href="{E(url)}">\n<meta property="og:url" content="{E(url)}">\n<meta property="og:image" content="{E(a.site.rstrip("/"))}/img/social.png">\n<meta name="twitter:card" content="summary_large_image">' if a.site else ''),t,count=1)
@@ -106,8 +111,8 @@ def h1(t,text): return t.replace('</a>\n  <p><b>Smaller images.',f'</a>\n  <h1>{
 def put(t,sec):
     assert '<footer>' in t; i=t.index('<footer>'); return t[:i]+CSS+'<section class="seo">\n'+sec+'\n</section>\n'+t[i:]
 out.mkdir(exist_ok=True,parents=True)
-home=h1(head(src,'Convertly: free image converter and editor','Convert, resize and compress images, remove backgrounds, make PDFs, GIFs and favicons. Free, in your browser, with nothing uploaded.',''),'Free image converter and editor')
-(out/'index.html').write_text(put(home,more('')).replace('<title>Convertly: free image converter and editor</title>','<title>Convertly</title>' if not a.site else '<title>Convertly: free image converter and editor</title>'),encoding='utf-8')
+home=h1(head(src,'Convertly: free image and PDF tools','Convert and compress images, remove backgrounds, and merge, split, edit, sign, OCR and protect PDFs. Free, in your browser, with nothing uploaded.',''),'Free image and PDF tools')
+(out/'index.html').write_text(put(home,more('')).replace('<title>Convertly: free image and PDF tools</title>','<title>Convertly</title>' if not a.site else '<title>Convertly: free image and PDF tools</title>'),encoding='utf-8')
 for slug,name,desc,preset,intro,steps,faq in P:
     t=h1(head(src,name+' | Convertly',desc,slug),name)
     t=t.replace('<body>',f'<body data-preset="{E(json.dumps(preset,ensure_ascii=False))}">',1)
