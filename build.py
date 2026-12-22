@@ -39,7 +39,7 @@ P=[
 ('jpg-to-png','JPG to PNG converter','Convert JPG to PNG free in your browser. Good before editing, so the picture is not compressed again.',{'tab':'convert','check':['fPng','pLossless'],'from':'JPG'},
  'Every time a JPG is saved again it loses a little detail. Converting to PNG first stops that, which helps when you plan to edit a picture several times.',
  ['Drop in your JPG files.','PNG is already selected.','Download the PNG files.'],
- [('Does PNG improve the quality of a JPG?','No. Detail that JPG already removed cannot come back. PNG only stops further loss.'),('Will the background become transparent?','Not by itself. Use Edit → Background → Remove to cut out the subject, then save as PNG.')]),
+ [('Does PNG improve the quality of a JPG?','No. Detail that JPG already removed cannot come back. PNG only stops further loss.'),('Will the background become transparent?','No. Converting never changes the background. To cut out the subject, use the separate “Remove image backgrounds” page.')]),
 ('avif-to-jpg','AVIF to JPG converter','Convert AVIF images to JPG free, on your device, so they open in any program.',{'tab':'convert','check':['fJpg'],'from':'AVIF'},
  'AVIF files are very small, but many editors and upload forms do not accept them yet. JPG is the format that works everywhere.',
  ['Drop in your AVIF files.','Set the quality.','Download the JPG files.'],
