@@ -147,48 +147,13 @@ $('vidGo').addEventListener('click', async () => {
   finally { vidBusy = false; $('vidGo').textContent = 'Create'; }
 });
 
-// ---------- compress a PDF ----------
-let cp = null, cpOut = null;
-// Tools that work on their own file hide the image list.
+// ---------- tools that work on their own file hide the image list ----------
 const activeTab = () => document.querySelector('.tabs a[aria-selected=true]')?.id.slice(2);
-X.solo = () => { const t = activeTab(); document.body.classList.toggle('solo', t === 'video' || (t === 'pdf' && pick('pdfMode') === 'compress')); $('artIn').textContent = t === 'video' ? 'MP4' : document.body.classList.contains('solo') ? 'PDF' : preset?.from || 'PNG'; };
+X.solo = () => { const t = activeTab(); document.body.classList.toggle('solo', t === 'video'); $('artIn').textContent = t === 'video' ? 'MP4' : preset?.from || 'PNG'; };
 X.take = (f, tab) => {
   if (tab === 'video' && isGifFile(f)) { X.setVideo(f); return true; }
-  if (tab === 'pdf' && pick('pdfMode') === 'compress' && (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name))) { setCp(f); return true; }
-  return false;
+  return tab === 'pdf' && !!window.PDFUI?.take(f);
 };
-function setCp(f) { cp = f; $('cpdfName').textContent = `${f.name} · ${fmt(f.size)}`; $('cpdfRes').hidden = true; $('cpdfMsg').textContent = ''; $('cpdfGo').disabled = false; }
-function syncPdfMode() { X.solo(); const c = pick('pdfMode') === 'compress'; $('cpdfBox').hidden = !c; $('mkpdfBox').hidden = c; }
-document.querySelectorAll('input[name=pdfMode]').forEach(r => r.addEventListener('change', syncPdfMode));
-$('cpdfPick').addEventListener('click', () => $('cpdfFile').click());
-$('cpdfFile').addEventListener('change', () => { const f = $('cpdfFile').files[0]; $('cpdfFile').value = ''; if (f) setCp(f); });
-$('cpdfGo').addEventListener('click', async () => {
-  const f = cp, msg = $('cpdfMsg'); if (!f) return;
-  $('cpdfGo').disabled = true; $('cpdfRes').hidden = true;
-  let doc;
-  try {
-    await loadScript('lib/pdf.min.js');
-    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.js', location.href).href;
-    doc = await lib.getDocument({ data: await f.arrayBuffer() }).promise;
-    const [dpi, q] = { small: [96, 0.6], medium: [130, 0.72], high: [180, 0.82] }[pick('cpdfQ')], pages = [];
-    for (let i = 1; i <= doc.numPages; i++) {
-      msg.textContent = `Page ${i} of ${doc.numPages}…`;
-      const page = await doc.getPage(i), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(dpi / 72, 4000 / Math.max(v1.width, v1.height)) });
-      const c = mkCanvas(vp.width, vp.height), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-      await page.render({ canvasContext: x, viewport: vp }).promise;
-      const jpg = new Uint8Array(await (await toBlob(c, 'image/jpeg', q)).arrayBuffer());
-      pages.push({ jpg, w: c.width, h: c.height, PW: v1.width, PH: v1.height, dw: v1.width, dh: v1.height, x: 0, y: 0 });
-      page.cleanup();
-    }
-    const out = writePdf(pages);
-    if (out.size >= f.size) { msg.textContent = `This PDF is already compact (${fmt(f.size)}). Compressing would make it ${fmt(out.size)}, so keep your original.`; return; }
-    cpOut = { blob: out, name: base(f.name) + '-compressed.pdf' };
-    msg.textContent = '';
-    $('cpdfInfo').textContent = `${fmt(f.size)} → ${fmt(out.size)} · −${Math.round((1 - out.size / f.size) * 100)}%`; $('cpdfRes').hidden = false;
-  } catch (e) { msg.textContent = e?.name === 'PasswordException' ? 'This PDF is password-protected.' : 'Could not compress this PDF.'; console.error(e); }
-  finally { doc?.destroy(); $('cpdfGo').disabled = false; }
-});
-$('cpdfDl').addEventListener('click', () => cpOut && save(cpOut.name, cpOut.blob));
 
 // ---------- page presets (SEO pages) ----------
 if (preset) {
@@ -197,7 +162,7 @@ if (preset) {
 }
 // AI naming needs Claude, so it is hidden on ordinary websites.
 if (!window.claude?.use) { $('aiBox').hidden = true; $('useAiBox').parentElement.style.visibility = 'hidden'; }
-syncPdfMode(); CV.syncUI();
+X.solo(); CV.syncUI();
 
 // ---------- only on your own website: install + analytics ----------
 const ownSite = window.top === window && /^https?:$/.test(location.protocol) && !/claude|localhost\.?$/.test(location.hostname);
@@ -221,6 +186,6 @@ if (ownSite && cfg.plausible) {
 const track = (name, props) => { if (!ownSite) return; if (cfg.ga4) gtag('event', name, props); if (cfg.plausible) plausible(name, { props }); };
 const tool = () => document.querySelector('.tabs a[aria-selected=true]')?.id.slice(2) || 'convert';
 addEventListener('hashchange', () => track('tool_open', { tool: tool() }));
-document.addEventListener('click', e => { if (e.target.closest('[data-dl],#zipAll,#vidDl,#cpdfDl')) track('download', { tool: tool(), format: pick('fmt') }); });
+document.addEventListener('click', e => { if (e.target.closest('[data-dl],#zipAll,#vidDl,#pxout [data-i],#pxout [data-z]')) track('download', { tool: tool(), format: pick('fmt') }); });
 $('file').addEventListener('change', () => track('files_added', { tool: tool() }), true);
 })();

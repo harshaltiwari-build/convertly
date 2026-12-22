@@ -936,11 +936,12 @@ async function addFiles(files) {
 // ---------- tabs ----------
 const TABS = ['convert', 'resize', 'edit', 'seo', 'pdf', 'favicon', 'video'];
 function setTab(t) {
+  const [main, sub] = String(t || '').split('/'); t = main;
   if (!TABS.includes(t)) t = 'convert';
   tab = t;
   document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== t; });
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-selected', a.id === 't-' + t));
-  syncUI(); render(); window.CVX?.solo();
+  syncUI(); render(); window.CVX?.solo(); if (t === 'pdf') window.PDFUI?.open(sub); else window.PDFUI?.layout();
   if (converting()) { gen++; queue = Promise.resolve(); enqueue(items.filter(i => !i.blob)); }
   if (t === 'edit') schedPreview();
   if (t === 'favicon') renderFavPreview();
