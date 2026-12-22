@@ -1205,7 +1205,7 @@ window.CV = { $, items, save, toast, status, fmt, esc, base, loadScript, startWo
 // ---------- start ----------
 loadSettings();
 // Background removal lives only on its own page, so a normal conversion can never change the background.
-$('bgSec').hidden = !(document.body.dataset.preset || '').includes('bgClear');
+const bgSec = $('bgSec'); if (bgSec) bgSec.hidden = !(document.body.dataset.preset || '').includes('bgClear');
 applyTheme();
 setTab(location.hash.slice(1));
 startWorker();
