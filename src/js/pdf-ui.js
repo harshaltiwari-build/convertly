@@ -120,21 +120,23 @@ function form(list, o, change) {
 }
 
 // ---------- state ----------
-let cur = null, files = [], opts = {}, ui = {}, busy = false, ver = 0;
+let preset = null, cur = null, files = [], opts = {}, ui = {}, busy = false, ver = 0;
 const known = D;
-const CARD = t => `<a class="pxc" href="#pdf/${t.id}" data-n="${esc((t.n + ' ' + t.d).toLowerCase())}">${icon(t.ic)}<b>${esc(t.n)}</b><small>${esc(t.d)}</small></a>`;
+const pageOf = id => window.CV_PAGES?.[id] ? CV_PAGES[id] + '.html' : '#pdf/' + id, TITLE = document.title;
+const CARD = t => `<a class="pxc" href="${pageOf(t.id)}" data-id="${t.id}" data-n="${esc((t.n + ' ' + t.d).toLowerCase())}">${icon(t.ic)}<b>${esc(t.n)}</b><small>${esc(t.d)}</small></a>`;
 function home() {
   root.innerHTML = `<div class="pxhead"><div><h2>PDF tools</h2><p class="sub">Pick a tool. Your files stay on this device.</p></div><input type="text" id="pxq" placeholder="Find a tool" aria-label="Find a tool"></div>
   ${CATS.map(([c, n]) => `<section class="pxcat"><h3>${n}</h3><div class="pxgrid">${Object.values(D).filter(t => t.c === c).map(CARD).join('')}</div></section>`).join('')}<p class="empty" id="pxnone" hidden>No tool matches that. Try another word.</p>`;
+  root.onclick = e => { const a = e.target.closest('.pxc'); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.button) { e.preventDefault(); location.hash = 'pdf/' + a.dataset.id; } };
   $('pxq').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); let any = false; root.querySelectorAll('.pxcat').forEach(s => { let n = 0; s.querySelectorAll('.pxc').forEach(a => { const ok = (a.dataset.n + ' ' + a.textContent.toLowerCase()).includes(q); a.hidden = !ok; n += ok; }); s.hidden = !n; any ||= n > 0; }); $('pxnone').hidden = any; });
 }
-const layoutState = () => { const pdf = document.querySelector('.tabs a[aria-selected=true]')?.id === 't-pdf', old = cur?.old; document.body.classList.toggle('pdfx', pdf && !old); root.hidden = !pdf; $('pxback').hidden = !(pdf && old); root.classList.toggle('off', !!old); };
+const layoutState = () => { const pdf = document.querySelector('.tabs a[aria-selected=true]')?.id === 't-pdf', old = cur?.old; if (!pdf) document.title = TITLE; document.body.classList.toggle('pdfx', pdf && !old); root.hidden = !pdf; $('pxback').hidden = !(pdf && old); root.classList.toggle('off', !!old); };
 function open(id) {
   const t = known[id] || null; if (t === cur && root.childElementCount) return layoutState();
-  ver++; ui.editor = null; cur = t; busy = false; layoutState(); if (t?.old) { root.innerHTML = ''; return; }
+  ver++; ui.editor = null; cur = t; busy = false; layoutState(); document.title = t && t.id !== preset?.pdf ? t.n + ' | Convertly' : TITLE; if (t?.old) { root.innerHTML = ''; return; }
   if (!t) { home(); return; }
   const isPdf = !t.kind; files = files.filter(f => isPdf ? !f.kind : f.kind === t.kind); if (t.none) files = []; if (!many(t)) files = files.slice(0, 1); if (t.max) files = files.slice(0, t.max);
-  opts = defaults(t.o); if (t.view === 'flow') opts.steps = readFlow();
+  opts = defaults(t.o); if (preset?.pdf === t.id) Object.assign(opts, preset.opts); if (t.view === 'flow') opts.steps = readFlow();
   root.innerHTML = `<a class="pxall" href="#pdf">← <span>All PDF tools</span></a><div class="pxhead"><div class="pxt">${icon(t.ic)}<div><h2>${esc(t.n)}</h2><p class="sub">${esc(t.d)}</p></div></div></div>
   <div class="pxwork"><div class="card pxmain">${t.none ? '' : `<div class="pxdrop" id="pxdrop" role="button" tabindex="0"><b>${many(t) ? 'Choose files' : 'Choose a file'}</b><small class="fine">or drop ${many(t) ? 'them' : 'it'} here</small></div><input type="file" id="pxfile" accept="${t.acc || 'application/pdf,.pdf'}" ${many(t) ? 'multiple' : ''} hidden><ul id="pxfiles"></ul>`}<div id="pxview"></div></div>
   <div class="card pxside"><div id="pxopts"></div>${t.hint ? `<p class="hint">${esc(t.hint)}</p>` : ''}<button class="pri" id="pxgo" style="width:100%">${esc(t.go || t.n)}</button><p class="hint" id="pxmsg" role="status"></p><div id="pxout"></div></div></div>`;
@@ -349,6 +351,6 @@ function results(out) {
 // ---------- hook into the page ----------
 window.PDFUI = { open, layout: layoutState, tools: D, state: () => ({ files, opts, ui, cur }),
   take(f) { if (!document.body.classList.contains('pdfx')) return false; if (!cur) { if (!/\.pdf$/i.test(f.name) && !/pdf/i.test(f.type)) return false; (async () => { files.push({ id: ++uid, name: f.name, b: await P.bytesOf(f), kind: null }); const x = files.at(-1); try { const d = await P.view(x.b); x.n = d.numPages; d.destroy(); } catch (e) { x.err = e.message; x.locked = !!e.locked; } })(); toast('File added. Now pick a tool.'); return true; } addFiles([f]); return true; } };
-let preset = null; try { preset = JSON.parse(document.body.dataset.preset || 'null'); } catch {}
+try { preset = JSON.parse(document.body.dataset.preset || 'null'); } catch {}
 const h = location.hash.slice(1); if (h.startsWith('pdf')) open(h.split('/')[1]); else if (!h && preset?.pdf) open(preset.pdf); else { cur = null; home(); layoutState(); }
 })();
